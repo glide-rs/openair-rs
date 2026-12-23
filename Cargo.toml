@@ -4,7 +4,6 @@ version = "0.6.1"
 description = "Library for reading and writing airspace files in OpenAir format."
 keywords = ["airspace", "skytraxx", "variometer", "openair", "parser"]
 categories = ["parser-implementations"]
-homepage = "https://github.com/glide-rs/openair-rs/"
 repository = "https://github.com/glide-rs/openair-rs/"
 readme = "README.md"
 license = "MIT/Apache-2.0"

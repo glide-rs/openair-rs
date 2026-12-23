@@ -6,17 +6,13 @@ use crate::Coord;
 #[derive(Debug, PartialEq, Eq, Copy, Clone)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "lowercase"))]
+#[derive(Default)]
 pub enum Direction {
     /// Clockwise.
+    #[default]
     Cw,
     /// Counterclockwise.
     Ccw,
-}
-
-impl Default for Direction {
-    fn default() -> Self {
-        Self::Cw
-    }
 }
 
 impl Direction {
