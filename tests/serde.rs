@@ -8,8 +8,8 @@ fn serialize_json() {
     let airspace = Airspace {
         name: Some("SUPERSPACE".into()),
         class: Class::Unknown("P".into()),
-        lower_bound: Altitude::Gnd,
-        upper_bound: Altitude::FeetAgl(3000),
+        lower_bound: VerticalLimit::Ground,
+        upper_bound: VerticalLimit::FeetAgl(3000),
         geom: Geometry::Polygon {
             segments: vec![
                 PolygonSegment::Point(Coord { lat: 1.0, lng: 2.0 }),
@@ -47,8 +47,8 @@ fn serialize_json_ctr() {
     let airspace = Airspace {
         name: Some("Control Zone".into()),
         class: Class::Unclassified,
-        lower_bound: Altitude::Gnd,
-        upper_bound: Altitude::FeetAgl(1000),
+        lower_bound: VerticalLimit::Ground,
+        upper_bound: VerticalLimit::FeetAgl(1000),
         geom: Geometry::Polygon { segments: vec![] },
         type_: Some(AirspaceType::ControlZone),
         frequency: None,

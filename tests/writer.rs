@@ -1,4 +1,4 @@
-use openair::{Airspace, AirspaceType, Altitude, Class, Coord, Geometry, PolygonSegment};
+use openair::{Airspace, AirspaceType, Class, Coord, Geometry, PolygonSegment, VerticalLimit};
 
 #[test]
 fn write_single_airspace() {
@@ -6,8 +6,8 @@ fn write_single_airspace() {
         name: Some("Test Zone".to_string()),
         class: Class::D,
         type_: None,
-        lower_bound: Altitude::Gnd,
-        upper_bound: Altitude::FlightLevel(100),
+        lower_bound: VerticalLimit::Ground,
+        upper_bound: VerticalLimit::FlightLevel(100),
         geom: Geometry::Circle {
             centerpoint: Coord {
                 lat: 47.0,
@@ -41,8 +41,8 @@ fn write_multiple_airspaces() {
         name: Some("Zone A".to_string()),
         class: Class::A,
         type_: None,
-        lower_bound: Altitude::Gnd,
-        upper_bound: Altitude::FlightLevel(100),
+        lower_bound: VerticalLimit::Ground,
+        upper_bound: VerticalLimit::FlightLevel(100),
         geom: Geometry::Circle {
             centerpoint: Coord {
                 lat: 47.0,
@@ -60,8 +60,8 @@ fn write_multiple_airspaces() {
         name: Some("Zone B".to_string()),
         class: Class::B,
         type_: None,
-        lower_bound: Altitude::FeetAmsl(1000),
-        upper_bound: Altitude::FeetAmsl(5000),
+        lower_bound: VerticalLimit::FeetAmsl(1000),
+        upper_bound: VerticalLimit::FeetAmsl(5000),
         geom: Geometry::Polygon {
             segments: vec![
                 PolygonSegment::Point(Coord {
@@ -88,8 +88,8 @@ fn write_multiple_airspaces() {
         name: Some("Zone C".to_string()),
         class: Class::C,
         type_: Some(AirspaceType::ControlZone),
-        lower_bound: Altitude::Gnd,
-        upper_bound: Altitude::Unlimited,
+        lower_bound: VerticalLimit::Ground,
+        upper_bound: VerticalLimit::Unlimited,
         geom: Geometry::Circle {
             centerpoint: Coord {
                 lat: 48.0,
@@ -152,8 +152,8 @@ fn write_with_vec() {
         name: Some("Test".to_string()),
         class: Class::D,
         type_: None,
-        lower_bound: Altitude::Gnd,
-        upper_bound: Altitude::FlightLevel(50),
+        lower_bound: VerticalLimit::Ground,
+        upper_bound: VerticalLimit::FlightLevel(50),
         geom: Geometry::Circle {
             centerpoint: Coord {
                 lat: 47.0,
@@ -189,8 +189,8 @@ fn write_unknown_class_and_type() {
         name: None,
         class: Class::Unknown("FUTURE_CLASS".into()),
         type_: Some(AirspaceType::Unknown("FUTURE_TYPE".into())),
-        lower_bound: Altitude::Gnd,
-        upper_bound: Altitude::FlightLevel(100),
+        lower_bound: VerticalLimit::Ground,
+        upper_bound: VerticalLimit::FlightLevel(100),
         geom: Geometry::Circle {
             centerpoint: Coord {
                 lat: 47.0,

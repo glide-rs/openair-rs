@@ -7,7 +7,7 @@ expression: airspace
   "class": "UNC",
   "type": "CTR",
   "lowerBound": {
-    "type": "Gnd"
+    "type": "Ground"
   },
   "upperBound": {
     "type": "FeetAgl",

@@ -54,14 +54,14 @@ You can try the parser using the example program:
 
 ```rust,no_run
 use std::fs::File;
-use openair::{Airspace, Altitude, Class, Coord, Geometry};
+use openair::{Airspace, Class, Coord, Geometry, VerticalLimit};
 
 let airspace = Airspace {
     name: "Example Zone".to_string(),
     class: Class::D,
     type_: None,
-    lower_bound: Altitude::Gnd,
-    upper_bound: Altitude::FlightLevel(100),
+    lower_bound: VerticalLimit::Ground,
+    upper_bound: VerticalLimit::FlightLevel(100),
     geom: Geometry::Circle {
         centerpoint: Coord { lat: 47.0, lng: 8.0 },
         radius: 5.0,

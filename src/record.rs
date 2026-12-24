@@ -3,8 +3,8 @@ use std::io::Write;
 use log::trace;
 
 use crate::{
-    activations::ActivationTimes, airspace_types::AirspaceType, altitude::Altitude, classes::Class,
-    coords::Coord, geometry::Direction,
+    activations::ActivationTimes, airspace_types::AirspaceType, classes::Class, coords::Coord,
+    geometry::Direction, vertical_limit::VerticalLimit,
 };
 
 /// Validate an angle is in the range 0..360.
@@ -24,8 +24,8 @@ pub enum Record<'a> {
     // Airspace base records
     AirspaceClass(Class),
     AirspaceName(&'a str),
-    LowerBound(Altitude),
-    UpperBound(Altitude),
+    LowerBound(VerticalLimit),
+    UpperBound(VerticalLimit),
 
     // Extension records
     AirspaceType(AirspaceType),
@@ -175,14 +175,14 @@ impl<'a> Record<'a> {
                 Ok(Record::AirspaceName(data))
             }
             ('A', 'L') => {
-                let altitude = Altitude::parse(data)?;
-                trace!("-> Found lower bound: {}", altitude);
-                Ok(Record::LowerBound(altitude))
+                let limit = VerticalLimit::parse(data)?;
+                trace!("-> Found lower bound: {}", limit);
+                Ok(Record::LowerBound(limit))
             }
             ('A', 'H') => {
-                let altitude = Altitude::parse(data)?;
-                trace!("-> Found upper bound: {}", altitude);
-                Ok(Record::UpperBound(altitude))
+                let limit = VerticalLimit::parse(data)?;
+                trace!("-> Found upper bound: {}", limit);
+                Ok(Record::UpperBound(limit))
             }
             ('A', 'T') => {
                 trace!("-> Label placement hint, ignore");
@@ -378,11 +378,11 @@ mod tests {
     #[test]
     fn write_bounds() {
         assert_eq!(
-            write_record(Record::LowerBound(Altitude::Gnd)),
+            write_record(Record::LowerBound(VerticalLimit::Ground)),
             "AL GND\r\n"
         );
         assert_eq!(
-            write_record(Record::UpperBound(Altitude::FlightLevel(195))),
+            write_record(Record::UpperBound(VerticalLimit::FlightLevel(195))),
             "AH FL195\r\n"
         );
     }

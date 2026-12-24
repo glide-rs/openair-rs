@@ -8,7 +8,7 @@ Airspace {
     ),
     class: D,
     type_: None,
-    lower_bound: Gnd,
+    lower_bound: Ground,
     upper_bound: FeetAmsl(
         12959,
     ),

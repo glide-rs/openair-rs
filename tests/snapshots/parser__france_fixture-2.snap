@@ -10,7 +10,7 @@ Airspace {
     type_: Some(
         RestrictedArea,
     ),
-    lower_bound: Gnd,
+    lower_bound: Ground,
     upper_bound: FeetAmsl(
         2500,
     ),

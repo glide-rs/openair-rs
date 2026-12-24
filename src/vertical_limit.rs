@@ -1,12 +1,14 @@
 use std::{fmt, io::Write};
 
-/// Altitude, either ground or a certain height AMSL in feet.
+/// The lower or upper limit of an airspace.
+///
+/// Limits in meters are converted to feet and rounded to whole feet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 #[cfg_attr(feature = "serde", serde(tag = "type", content = "val"))]
-pub enum Altitude {
+pub enum VerticalLimit {
     /// Ground/surface level
-    Gnd,
+    Ground,
     /// Feet above mean sea level
     FeetAmsl(i32),
     /// Feet above ground level
@@ -19,10 +21,10 @@ pub enum Altitude {
     Other(String),
 }
 
-impl fmt::Display for Altitude {
+impl fmt::Display for VerticalLimit {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
-            Self::Gnd => write!(f, "GND"),
+            Self::Ground => write!(f, "GND"),
             Self::FeetAmsl(ft) => write!(f, "{ft} ft AMSL"),
             Self::FeetAgl(ft) => write!(f, "{ft} ft AGL"),
             Self::FlightLevel(ft) => write!(f, "FL{ft}"),
@@ -53,11 +55,11 @@ fn is_agl_suffix(s: &str) -> bool {
     s.eq_ignore_ascii_case("agl") || s.eq_ignore_ascii_case("gnd") || s.eq_ignore_ascii_case("sfc")
 }
 
-impl Altitude {
-    /// Writes the altitude in OpenAir format.
+impl VerticalLimit {
+    /// Writes the limit in OpenAir format.
     pub fn write<W: Write>(&self, mut writer: W) -> std::io::Result<()> {
         match self {
-            Self::Gnd => write!(writer, "GND"),
+            Self::Ground => write!(writer, "GND"),
             Self::FeetAmsl(n) => write!(writer, "{n}ft AMSL"),
             Self::FeetAgl(n) => write!(writer, "{n}ft AGL"),
             Self::FlightLevel(n) => write!(writer, "FL{n}"),
@@ -84,7 +86,7 @@ impl Altitude {
         // Check for ground level
         // Note: SFC = Surface. Seems to be another abbreviation for GND.
         if eq(data, "gnd") || eq(data, "sfc") || data == "0" {
-            return Ok(Self::Gnd);
+            return Ok(Self::Ground);
         }
 
         // Check for unlimited
@@ -151,32 +153,32 @@ impl Altitude {
 
 #[cfg(test)]
 mod tests {
-    use super::{Altitude::*, *};
+    use super::{VerticalLimit::*, *};
 
-    fn parse(data: &str) -> Altitude {
-        Altitude::parse(data).unwrap()
+    fn parse(data: &str) -> VerticalLimit {
+        VerticalLimit::parse(data).unwrap()
     }
 
     #[test]
     fn m2ft() {
-        assert_eq!(Altitude::m2ft(0).unwrap(), 0);
-        assert_eq!(Altitude::m2ft(1).unwrap(), 3);
-        assert_eq!(Altitude::m2ft(2).unwrap(), 7);
-        assert_eq!(Altitude::m2ft(100).unwrap(), 328);
-        assert_eq!(Altitude::m2ft(654_553_015).unwrap(), 2_147_483_645);
-        assert_eq!(Altitude::m2ft(-654_553_016).unwrap(), -2_147_483_648);
-        assert!(Altitude::m2ft(654_553_016).is_err());
-        assert!(Altitude::m2ft(-654_553_017).is_err());
+        assert_eq!(VerticalLimit::m2ft(0).unwrap(), 0);
+        assert_eq!(VerticalLimit::m2ft(1).unwrap(), 3);
+        assert_eq!(VerticalLimit::m2ft(2).unwrap(), 7);
+        assert_eq!(VerticalLimit::m2ft(100).unwrap(), 328);
+        assert_eq!(VerticalLimit::m2ft(654_553_015).unwrap(), 2_147_483_645);
+        assert_eq!(VerticalLimit::m2ft(-654_553_016).unwrap(), -2_147_483_648);
+        assert!(VerticalLimit::m2ft(654_553_016).is_err());
+        assert!(VerticalLimit::m2ft(-654_553_017).is_err());
     }
 
     #[test]
     fn parse_gnd() {
-        assert_eq!(parse("gnd"), Gnd);
-        assert_eq!(parse("Gnd"), Gnd);
-        assert_eq!(parse("GND"), Gnd);
-        assert_eq!(parse("sfc"), Gnd);
-        assert_eq!(parse("Sfc"), Gnd);
-        assert_eq!(parse("SFC"), Gnd);
+        assert_eq!(parse("gnd"), Ground);
+        assert_eq!(parse("Gnd"), Ground);
+        assert_eq!(parse("GND"), Ground);
+        assert_eq!(parse("sfc"), Ground);
+        assert_eq!(parse("Sfc"), Ground);
+        assert_eq!(parse("SFC"), Ground);
     }
 
     #[test]
@@ -272,20 +274,20 @@ mod tests {
         assert_eq!(parse("1000xyz"), Other("1000xyz".to_string()));
     }
 
-    fn write_altitude(altitude: &Altitude) -> String {
+    fn write_limit(limit: &VerticalLimit) -> String {
         let mut buf = Vec::new();
-        altitude.write(&mut buf).unwrap();
+        limit.write(&mut buf).unwrap();
         String::from_utf8(buf).unwrap()
     }
 
     #[test]
     fn write() {
-        assert_eq!(write_altitude(&Gnd), "GND");
-        assert_eq!(write_altitude(&FeetAmsl(5000)), "5000ft AMSL");
-        assert_eq!(write_altitude(&FeetAmsl(-200)), "-200ft AMSL");
-        assert_eq!(write_altitude(&FeetAgl(1500)), "1500ft AGL");
-        assert_eq!(write_altitude(&FlightLevel(195)), "FL195");
-        assert_eq!(write_altitude(&Unlimited), "UNLIM");
-        assert_eq!(write_altitude(&Other("custom".to_string())), "custom");
+        assert_eq!(write_limit(&Ground), "GND");
+        assert_eq!(write_limit(&FeetAmsl(5000)), "5000ft AMSL");
+        assert_eq!(write_limit(&FeetAmsl(-200)), "-200ft AMSL");
+        assert_eq!(write_limit(&FeetAgl(1500)), "1500ft AGL");
+        assert_eq!(write_limit(&FlightLevel(195)), "FL195");
+        assert_eq!(write_limit(&Unlimited), "UNLIM");
+        assert_eq!(write_limit(&Other("custom".to_string())), "custom");
     }
 }

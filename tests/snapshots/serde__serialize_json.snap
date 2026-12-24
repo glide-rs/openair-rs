@@ -7,7 +7,7 @@ expression: airspace
   "class": "P",
   "type": "FUTURE",
   "lowerBound": {
-    "type": "Gnd"
+    "type": "Ground"
   },
   "upperBound": {
     "type": "FeetAgl",

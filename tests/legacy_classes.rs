@@ -1,12 +1,12 @@
-use openair::{Airspace, AirspaceType, Altitude, Class, Coord, Geometry, LegacyClassConflict};
+use openair::{Airspace, AirspaceType, Class, Coord, Geometry, LegacyClassConflict, VerticalLimit};
 
 fn airspace(class: Class, airspace_type: Option<AirspaceType>) -> Airspace {
     Airspace {
         name: None,
         class,
         type_: airspace_type,
-        lower_bound: Altitude::Gnd,
-        upper_bound: Altitude::FlightLevel(100),
+        lower_bound: VerticalLimit::Ground,
+        upper_bound: VerticalLimit::FlightLevel(100),
         geom: Geometry::Circle {
             centerpoint: Coord {
                 lat: 47.0,
