@@ -15,6 +15,9 @@ pub enum VerticalLimit {
     Amsl(Length),
     /// Height above ground level
     Agl(Length),
+    /// Altitude above the standard pressure level of 1013.25 hPa, the same
+    /// reference as [`VerticalLimit::FlightLevel`]
+    Standard(Length),
     /// Flight level
     #[cfg_attr(feature = "serde", serde(serialize_with = "serialize_value"))]
     FlightLevel(u16),
@@ -43,6 +46,7 @@ impl fmt::Display for VerticalLimit {
             Self::Ground => write!(f, "GND"),
             Self::Amsl(length) => write!(f, "{length} AMSL"),
             Self::Agl(length) => write!(f, "{length} AGL"),
+            Self::Standard(length) => write!(f, "{length} STD"),
             Self::FlightLevel(ft) => write!(f, "FL{ft}"),
             Self::Unlimited => write!(f, "Unlimited"),
             Self::Other(val) => write!(f, "?({val})"),
@@ -78,6 +82,7 @@ impl VerticalLimit {
             Self::Ground => write!(writer, "GND"),
             Self::Amsl(l) => write!(writer, "{}{} AMSL", l.value, l.unit_symbol()),
             Self::Agl(l) => write!(writer, "{}{} AGL", l.value, l.unit_symbol()),
+            Self::Standard(l) => write!(writer, "{}{} STD", l.value, l.unit_symbol()),
             Self::FlightLevel(n) => write!(writer, "FL{n}"),
             Self::Unlimited => write!(writer, "UNLIM"),
             Self::Other(s) => write!(writer, "{s}"),
@@ -136,6 +141,8 @@ impl VerticalLimit {
             Ok(Self::Amsl(length))
         } else if is_agl_suffix(reference) {
             Ok(Self::Agl(length))
+        } else if eq(reference, "std") {
+            Ok(Self::Standard(length))
         } else {
             // Unknown unit or reference level
             Ok(Self::Other(data.to_string()))
@@ -177,6 +184,15 @@ mod tests {
         assert_eq!(parse("42 ft GND"), Agl(Length::feet(42)));
         assert_eq!(parse("42 GND"), Agl(Length::unitless(42)));
         assert_eq!(parse("42SFC"), Agl(Length::unitless(42)));
+    }
+
+    #[test]
+    fn parse_std() {
+        assert_eq!(parse("9500ft STD"), Standard(Length::feet(9500)));
+        assert_eq!(parse("9500 FT std"), Standard(Length::feet(9500)));
+        assert_eq!(parse("2900m STD"), Standard(Length::meters(2900)));
+        assert_eq!(parse("9500 STD"), Standard(Length::unitless(9500)));
+        assert_eq!(parse("STD"), Other("STD".to_string()));
     }
 
     #[test]
@@ -272,6 +288,7 @@ mod tests {
         assert_eq!(write_limit(&Agl(Length::meters(300))), "300m AGL");
         assert_eq!(write_limit(&Amsl(Length::unitless(5000))), "5000 AMSL");
         assert_eq!(write_limit(&Agl(Length::unitless(1500))), "1500 AGL");
+        assert_eq!(write_limit(&Standard(Length::feet(9500))), "9500ft STD");
         assert_eq!(write_limit(&FlightLevel(195)), "FL195");
         assert_eq!(write_limit(&Unlimited), "UNLIM");
         assert_eq!(write_limit(&Other("custom".to_string())), "custom");
@@ -284,6 +301,7 @@ mod tests {
         assert_eq!(write_limit(&parse("1000m AMSL")), "1000m AMSL");
         assert_eq!(write_limit(&parse("1500 AGL")), "1500 AGL");
         assert_eq!(write_limit(&parse("1000 AMSL")), "1000 AMSL");
+        assert_eq!(write_limit(&parse("9500ft STD")), "9500ft STD");
     }
 
     #[test]
@@ -291,6 +309,7 @@ mod tests {
         assert_eq!(Amsl(Length::feet(5000)).to_string(), "5000 ft AMSL");
         assert_eq!(Agl(Length::meters(300)).to_string(), "300 m AGL");
         assert_eq!(Amsl(Length::unitless(5000)).to_string(), "5000 AMSL");
+        assert_eq!(Standard(Length::feet(9500)).to_string(), "9500 ft STD");
     }
 
     #[cfg(feature = "serde")]
@@ -302,6 +321,7 @@ mod tests {
         assert_compact_json_snapshot!(Amsl(Length::meters(1000)), @r#"{"type": "Amsl", "value": 1000, "unit": "meters"}"#);
         assert_compact_json_snapshot!(Agl(Length::feet(300)), @r#"{"type": "Agl", "value": 300, "unit": "feet"}"#);
         assert_compact_json_snapshot!(Amsl(Length::unitless(5000)), @r#"{"type": "Amsl", "value": 5000}"#);
+        assert_compact_json_snapshot!(Standard(Length::feet(9500)), @r#"{"type": "Standard", "value": 9500, "unit": "feet"}"#);
         assert_compact_json_snapshot!(FlightLevel(95), @r#"{"type": "FlightLevel", "value": 95}"#);
         assert_compact_json_snapshot!(Unlimited, @r#"{"type": "Unlimited"}"#);
         assert_compact_json_snapshot!(Other("BY NOTAM".into()), @r#"{"type": "Other", "value": "BY NOTAM"}"#);
