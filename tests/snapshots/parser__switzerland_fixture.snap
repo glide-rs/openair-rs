@@ -9,8 +9,13 @@ Airspace {
     class: D,
     type_: None,
     lower_bound: Ground,
-    upper_bound: FeetAmsl(
-        12959,
+    upper_bound: Amsl(
+        Length {
+            value: 12959,
+            unit: Some(
+                Feet,
+            ),
+        },
     ),
     geom: Polygon {
         segments: [

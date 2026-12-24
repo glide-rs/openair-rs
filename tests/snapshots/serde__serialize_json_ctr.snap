@@ -10,8 +10,9 @@ expression: airspace
     "type": "Ground"
   },
   "upperBound": {
-    "type": "FeetAgl",
-    "val": 1000
+    "type": "Agl",
+    "value": 1000,
+    "unit": "feet"
   },
   "geom": {
     "type": "Polygon",

@@ -1,4 +1,6 @@
-use openair::{Airspace, AirspaceType, Class, Coord, Geometry, PolygonSegment, VerticalLimit};
+use openair::{
+    Airspace, AirspaceType, Class, Coord, Geometry, Length, PolygonSegment, VerticalLimit,
+};
 
 #[test]
 fn write_single_airspace() {
@@ -60,8 +62,8 @@ fn write_multiple_airspaces() {
         name: Some("Zone B".to_string()),
         class: Class::B,
         type_: None,
-        lower_bound: VerticalLimit::FeetAmsl(1000),
-        upper_bound: VerticalLimit::FeetAmsl(5000),
+        lower_bound: VerticalLimit::Amsl(Length::feet(1000)),
+        upper_bound: VerticalLimit::Amsl(Length::feet(5000)),
         geom: Geometry::Polygon {
             segments: vec![
                 PolygonSegment::Point(Coord {

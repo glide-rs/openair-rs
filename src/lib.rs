@@ -66,6 +66,7 @@ mod classes;
 mod coords;
 mod geometry;
 mod legacy_classes;
+mod length;
 mod record;
 mod vertical_limit;
 
@@ -86,6 +87,7 @@ pub use crate::{
     coords::Coord,
     geometry::{Arc, ArcSegment, Direction, Geometry, PolygonSegment},
     legacy_classes::LegacyClassConflict,
+    length::{Length, LengthUnit},
     vertical_limit::VerticalLimit,
 };
 
@@ -625,8 +627,8 @@ mod tests {
             name: Some("Full Test Zone".to_string()),
             class: Class::Unknown("CTR".into()),
             type_: Some(AirspaceType::ControlZone),
-            lower_bound: VerticalLimit::FeetAmsl(1000),
-            upper_bound: VerticalLimit::FeetAmsl(5000),
+            lower_bound: VerticalLimit::Amsl(Length::feet(1000)),
+            upper_bound: VerticalLimit::Amsl(Length::feet(5000)),
             geom: Geometry::Circle {
                 centerpoint: Coord {
                     lat: 46.5,
@@ -702,8 +704,8 @@ mod tests {
             name: Some("Arc Segment Zone".to_string()),
             class: Class::Unknown("R".into()),
             type_: None,
-            lower_bound: VerticalLimit::FeetAgl(0),
-            upper_bound: VerticalLimit::FeetAmsl(3000),
+            lower_bound: VerticalLimit::Agl(Length::feet(0)),
+            upper_bound: VerticalLimit::Amsl(Length::feet(3000)),
             geom: Geometry::Polygon {
                 segments: vec![
                     PolygonSegment::Point(Coord {

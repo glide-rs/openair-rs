@@ -38,8 +38,11 @@ This parser tries to be very lenient when parsing, based on real life data.
 The end of an airspace is reached when the next one starts (with an `AC`
 record) or when the file ends.
 
-**NOTE: Altitude levels without a unit specifier (e.g. "1000 GND") will be
-treated as feet!)**
+Altitude levels keep the unit from the file, either feet or meters.
+
+**NOTE: Altitude levels without a unit specifier (e.g. "1000 GND") have no
+unit after parsing. Conversions with `Length::as_feet()` and
+`Length::as_meters()` will treat them as feet!**
 
 
 ## Examples

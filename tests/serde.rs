@@ -9,7 +9,7 @@ fn serialize_json() {
         name: Some("SUPERSPACE".into()),
         class: Class::Unknown("P".into()),
         lower_bound: VerticalLimit::Ground,
-        upper_bound: VerticalLimit::FeetAgl(3000),
+        upper_bound: VerticalLimit::Agl(Length::feet(3000)),
         geom: Geometry::Polygon {
             segments: vec![
                 PolygonSegment::Point(Coord { lat: 1.0, lng: 2.0 }),
@@ -48,7 +48,7 @@ fn serialize_json_ctr() {
         name: Some("Control Zone".into()),
         class: Class::Unclassified,
         lower_bound: VerticalLimit::Ground,
-        upper_bound: VerticalLimit::FeetAgl(1000),
+        upper_bound: VerticalLimit::Agl(Length::feet(1000)),
         geom: Geometry::Polygon { segments: vec![] },
         type_: Some(AirspaceType::ControlZone),
         frequency: None,

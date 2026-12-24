@@ -11,8 +11,13 @@ Airspace {
         RestrictedArea,
     ),
     lower_bound: Ground,
-    upper_bound: FeetAmsl(
-        2500,
+    upper_bound: Amsl(
+        Length {
+            value: 2500,
+            unit: Some(
+                Feet,
+            ),
+        },
     ),
     geom: Polygon {
         segments: [

@@ -74,7 +74,7 @@ fn flyland_buochs() {
     let space: Airspace = spaces.pop().unwrap();
     assert_eq!(space.name.as_deref(), Some("BUOCHS Be CTR 119.625"));
     assert_eq!(space.lower_bound, VerticalLimit::Ground);
-    assert_eq!(space.upper_bound, VerticalLimit::FeetAmsl(12959));
+    assert_eq!(space.upper_bound, VerticalLimit::Amsl(Length::feet(12959)));
     if let Geometry::Polygon { segments } = space.geom {
         assert_eq!(segments.len(), 5);
     } else {
@@ -226,7 +226,7 @@ fn missing_name() {
     assert_eq!(space.name, None);
     assert_eq!(space.class, Class::D);
     assert_eq!(space.lower_bound, VerticalLimit::Ground);
-    assert_eq!(space.upper_bound, VerticalLimit::FeetAmsl(5000));
+    assert_eq!(space.upper_bound, VerticalLimit::Amsl(Length::feet(5000)));
 }
 
 /// Test that AN (Airspace Name) can act as a separator when it appears before AC.
@@ -272,13 +272,13 @@ fn an_record_as_separator() {
     assert_eq!(first.name.as_deref(), Some("FIRST AIRSPACE"));
     assert_eq!(first.class, Class::D);
     assert_eq!(first.lower_bound, VerticalLimit::Ground);
-    assert_eq!(first.upper_bound, VerticalLimit::FeetAmsl(5000));
+    assert_eq!(first.upper_bound, VerticalLimit::Amsl(Length::feet(5000)));
 
     // Check second airspace
     let second = &spaces[1];
     assert_eq!(second.name.as_deref(), Some("SECOND AIRSPACE"));
     assert_eq!(second.class, Class::Unknown("R".into()));
-    assert_eq!(second.lower_bound, VerticalLimit::FeetAmsl(1000));
+    assert_eq!(second.lower_bound, VerticalLimit::Amsl(Length::feet(1000)));
     assert_eq!(second.upper_bound, VerticalLimit::FlightLevel(100));
 }
 
@@ -318,7 +318,7 @@ fn display_hints_between_header_records() {
     let first = &spaces[0];
     assert_eq!(first.name.as_deref(), Some("FIRST AIRSPACE"));
     assert_eq!(first.lower_bound, VerticalLimit::Ground);
-    assert_eq!(first.upper_bound, VerticalLimit::FeetAmsl(4430));
+    assert_eq!(first.upper_bound, VerticalLimit::Amsl(Length::feet(4430)));
     let second = &spaces[1];
     assert_eq!(second.name.as_deref(), Some("SECOND AIRSPACE"));
     assert_eq!(second.class, Class::D);

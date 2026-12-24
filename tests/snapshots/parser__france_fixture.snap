@@ -11,8 +11,13 @@ Airspace {
         OverflightRestriction,
     ),
     lower_bound: Ground,
-    upper_bound: FeetAmsl(
-        5577,
+    upper_bound: Amsl(
+        Length {
+            value: 5577,
+            unit: Some(
+                Feet,
+            ),
+        },
     ),
     geom: Polygon {
         segments: [
