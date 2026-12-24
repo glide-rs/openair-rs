@@ -151,7 +151,11 @@ impl Altitude {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::{Altitude::*, *};
+
+    fn parse(data: &str) -> Altitude {
+        Altitude::parse(data).unwrap()
+    }
 
     #[test]
     fn m2ft() {
@@ -167,165 +171,105 @@ mod tests {
 
     #[test]
     fn parse_gnd() {
-        assert_eq!(Altitude::parse("gnd").unwrap(), Altitude::Gnd);
-        assert_eq!(Altitude::parse("Gnd").unwrap(), Altitude::Gnd);
-        assert_eq!(Altitude::parse("GND").unwrap(), Altitude::Gnd);
-        assert_eq!(Altitude::parse("sfc").unwrap(), Altitude::Gnd);
-        assert_eq!(Altitude::parse("Sfc").unwrap(), Altitude::Gnd);
-        assert_eq!(Altitude::parse("SFC").unwrap(), Altitude::Gnd);
+        assert_eq!(parse("gnd"), Gnd);
+        assert_eq!(parse("Gnd"), Gnd);
+        assert_eq!(parse("GND"), Gnd);
+        assert_eq!(parse("sfc"), Gnd);
+        assert_eq!(parse("Sfc"), Gnd);
+        assert_eq!(parse("SFC"), Gnd);
     }
 
     #[test]
     fn parse_amsl() {
-        assert_eq!(Altitude::parse("42 ft").unwrap(), Altitude::FeetAmsl(42));
-        assert_eq!(Altitude::parse("42 FT").unwrap(), Altitude::FeetAmsl(42));
-        assert_eq!(Altitude::parse("42ft").unwrap(), Altitude::FeetAmsl(42));
-        assert_eq!(Altitude::parse("42  ft").unwrap(), Altitude::FeetAmsl(42));
-        assert_eq!(
-            Altitude::parse("42 ft AMSL").unwrap(),
-            Altitude::FeetAmsl(42)
-        );
+        assert_eq!(parse("42 ft"), FeetAmsl(42));
+        assert_eq!(parse("42 FT"), FeetAmsl(42));
+        assert_eq!(parse("42ft"), FeetAmsl(42));
+        assert_eq!(parse("42  ft"), FeetAmsl(42));
+        assert_eq!(parse("42 ft AMSL"), FeetAmsl(42));
     }
 
     #[test]
     fn parse_agl() {
-        assert_eq!(Altitude::parse("42 ft agl").unwrap(), Altitude::FeetAgl(42));
-        assert_eq!(Altitude::parse("42FT Agl").unwrap(), Altitude::FeetAgl(42));
-        assert_eq!(Altitude::parse("42 ft GND").unwrap(), Altitude::FeetAgl(42));
-        assert_eq!(Altitude::parse("42 GND").unwrap(), Altitude::FeetAgl(42));
-        assert_eq!(Altitude::parse("42SFC").unwrap(), Altitude::FeetAgl(42));
+        assert_eq!(parse("42 ft agl"), FeetAgl(42));
+        assert_eq!(parse("42FT Agl"), FeetAgl(42));
+        assert_eq!(parse("42 ft GND"), FeetAgl(42));
+        assert_eq!(parse("42 GND"), FeetAgl(42));
+        assert_eq!(parse("42SFC"), FeetAgl(42));
     }
 
     #[test]
     fn parse_fl() {
-        assert_eq!(Altitude::parse("fl50").unwrap(), Altitude::FlightLevel(50));
-        assert_eq!(
-            Altitude::parse("FL 180").unwrap(),
-            Altitude::FlightLevel(180)
-        );
-        assert_eq!(
-            Altitude::parse("FL130").unwrap(),
-            Altitude::FlightLevel(130)
-        );
+        assert_eq!(parse("fl50"), FlightLevel(50));
+        assert_eq!(parse("FL 180"), FlightLevel(180));
+        assert_eq!(parse("FL130"), FlightLevel(130));
     }
 
     #[test]
     fn parse_msl_amsl_equivalence() {
         // MSL and AMSL should be treated identically
-        assert_eq!(
-            Altitude::parse("1000 MSL").unwrap(),
-            Altitude::FeetAmsl(1000)
-        );
-        assert_eq!(
-            Altitude::parse("1000 AMSL").unwrap(),
-            Altitude::FeetAmsl(1000)
-        );
-        assert_eq!(
-            Altitude::parse("1000msl").unwrap(),
-            Altitude::FeetAmsl(1000)
-        );
-        assert_eq!(
-            Altitude::parse("1000ft MSL").unwrap(),
-            Altitude::FeetAmsl(1000)
-        );
-        assert_eq!(
-            Altitude::parse("1000 ft AMSL").unwrap(),
-            Altitude::FeetAmsl(1000)
-        );
+        assert_eq!(parse("1000 MSL"), FeetAmsl(1000));
+        assert_eq!(parse("1000 AMSL"), FeetAmsl(1000));
+        assert_eq!(parse("1000msl"), FeetAmsl(1000));
+        assert_eq!(parse("1000ft MSL"), FeetAmsl(1000));
+        assert_eq!(parse("1000 ft AMSL"), FeetAmsl(1000));
     }
 
     #[test]
     fn parse_meters_amsl() {
         // Meters should be converted to feet
-        assert_eq!(Altitude::parse("100m").unwrap(), Altitude::FeetAmsl(328));
-        assert_eq!(Altitude::parse("100 m").unwrap(), Altitude::FeetAmsl(328));
-        assert_eq!(
-            Altitude::parse("100m MSL").unwrap(),
-            Altitude::FeetAmsl(328)
-        );
-        assert_eq!(
-            Altitude::parse("100 m AMSL").unwrap(),
-            Altitude::FeetAmsl(328)
-        );
+        assert_eq!(parse("100m"), FeetAmsl(328));
+        assert_eq!(parse("100 m"), FeetAmsl(328));
+        assert_eq!(parse("100m MSL"), FeetAmsl(328));
+        assert_eq!(parse("100 m AMSL"), FeetAmsl(328));
     }
 
     #[test]
     fn parse_meters_agl() {
         // Meters AGL should be converted to feet
-        assert_eq!(Altitude::parse("100m agl").unwrap(), Altitude::FeetAgl(328));
-        assert_eq!(
-            Altitude::parse("100 m AGL").unwrap(),
-            Altitude::FeetAgl(328)
-        );
-        assert_eq!(Altitude::parse("100m gnd").unwrap(), Altitude::FeetAgl(328));
-        assert_eq!(
-            Altitude::parse("100 m SFC").unwrap(),
-            Altitude::FeetAgl(328)
-        );
+        assert_eq!(parse("100m agl"), FeetAgl(328));
+        assert_eq!(parse("100 m AGL"), FeetAgl(328));
+        assert_eq!(parse("100m gnd"), FeetAgl(328));
+        assert_eq!(parse("100 m SFC"), FeetAgl(328));
     }
 
     #[test]
     fn parse_whitespace_variations() {
         // No space
-        assert_eq!(Altitude::parse("1000ft").unwrap(), Altitude::FeetAmsl(1000));
-        assert_eq!(Altitude::parse("100m").unwrap(), Altitude::FeetAmsl(328));
+        assert_eq!(parse("1000ft"), FeetAmsl(1000));
+        assert_eq!(parse("100m"), FeetAmsl(328));
 
         // Single space
-        assert_eq!(
-            Altitude::parse("1000 ft").unwrap(),
-            Altitude::FeetAmsl(1000)
-        );
-        assert_eq!(Altitude::parse("100 m").unwrap(), Altitude::FeetAmsl(328));
+        assert_eq!(parse("1000 ft"), FeetAmsl(1000));
+        assert_eq!(parse("100 m"), FeetAmsl(328));
 
         // Multiple spaces
-        assert_eq!(
-            Altitude::parse("1000  ft").unwrap(),
-            Altitude::FeetAmsl(1000)
-        );
-        assert_eq!(
-            Altitude::parse("1000   ft   AMSL").unwrap(),
-            Altitude::FeetAmsl(1000)
-        );
+        assert_eq!(parse("1000  ft"), FeetAmsl(1000));
+        assert_eq!(parse("1000   ft   AMSL"), FeetAmsl(1000));
 
         // Trailing spaces (from German data)
-        assert_eq!(
-            Altitude::parse("1000ft MSL ").unwrap(),
-            Altitude::FeetAmsl(1000)
-        );
+        assert_eq!(parse("1000ft MSL "), FeetAmsl(1000));
     }
 
     #[test]
     fn parse_case_variations() {
         // Mixed case for all keywords
-        assert_eq!(Altitude::parse("1000FT").unwrap(), Altitude::FeetAmsl(1000));
-        assert_eq!(Altitude::parse("1000Ft").unwrap(), Altitude::FeetAmsl(1000));
-        assert_eq!(Altitude::parse("1000fT").unwrap(), Altitude::FeetAmsl(1000));
-        assert_eq!(Altitude::parse("100M").unwrap(), Altitude::FeetAmsl(328));
-        assert_eq!(
-            Altitude::parse("1000 Msl").unwrap(),
-            Altitude::FeetAmsl(1000)
-        );
-        assert_eq!(
-            Altitude::parse("1000 aMsL").unwrap(),
-            Altitude::FeetAmsl(1000)
-        );
-        assert_eq!(
-            Altitude::parse("1000 AgL").unwrap(),
-            Altitude::FeetAgl(1000)
-        );
+        assert_eq!(parse("1000FT"), FeetAmsl(1000));
+        assert_eq!(parse("1000Ft"), FeetAmsl(1000));
+        assert_eq!(parse("1000fT"), FeetAmsl(1000));
+        assert_eq!(parse("100M"), FeetAmsl(328));
+        assert_eq!(parse("1000 Msl"), FeetAmsl(1000));
+        assert_eq!(parse("1000 aMsL"), FeetAmsl(1000));
+        assert_eq!(parse("1000 AgL"), FeetAgl(1000));
     }
 
     #[test]
     fn parse_unparseable() {
         // Truly unparseable inputs should become Other
         assert_eq!(
-            Altitude::parse("something random").unwrap(),
-            Altitude::Other("something random".to_string())
+            parse("something random"),
+            Other("something random".to_string())
         );
-        assert_eq!(
-            Altitude::parse("1000xyz").unwrap(),
-            Altitude::Other("1000xyz".to_string())
-        );
+        assert_eq!(parse("1000xyz"), Other("1000xyz".to_string()));
     }
 
     fn write_altitude(altitude: &Altitude) -> String {
@@ -336,15 +280,12 @@ mod tests {
 
     #[test]
     fn write() {
-        assert_eq!(write_altitude(&Altitude::Gnd), "GND");
-        assert_eq!(write_altitude(&Altitude::FeetAmsl(5000)), "5000ft AMSL");
-        assert_eq!(write_altitude(&Altitude::FeetAmsl(-200)), "-200ft AMSL");
-        assert_eq!(write_altitude(&Altitude::FeetAgl(1500)), "1500ft AGL");
-        assert_eq!(write_altitude(&Altitude::FlightLevel(195)), "FL195");
-        assert_eq!(write_altitude(&Altitude::Unlimited), "UNLIM");
-        assert_eq!(
-            write_altitude(&Altitude::Other("custom".to_string())),
-            "custom"
-        );
+        assert_eq!(write_altitude(&Gnd), "GND");
+        assert_eq!(write_altitude(&FeetAmsl(5000)), "5000ft AMSL");
+        assert_eq!(write_altitude(&FeetAmsl(-200)), "-200ft AMSL");
+        assert_eq!(write_altitude(&FeetAgl(1500)), "1500ft AGL");
+        assert_eq!(write_altitude(&FlightLevel(195)), "FL195");
+        assert_eq!(write_altitude(&Unlimited), "UNLIM");
+        assert_eq!(write_altitude(&Other("custom".to_string())), "custom");
     }
 }
