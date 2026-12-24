@@ -10,9 +10,14 @@ Airspace {
         "R",
     ),
     type_: None,
-    lower_bound: Gnd,
-    upper_bound: FeetAmsl(
-        5500,
+    lower_bound: Ground,
+    upper_bound: Amsl(
+        Length {
+            value: 5500,
+            unit: Some(
+                Feet,
+            ),
+        },
     ),
     geom: Circle {
         centerpoint: Coord {

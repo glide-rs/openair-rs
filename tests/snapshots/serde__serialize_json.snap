@@ -7,11 +7,12 @@ expression: airspace
   "class": "P",
   "type": "FUTURE",
   "lowerBound": {
-    "type": "Gnd"
+    "type": "Ground"
   },
   "upperBound": {
-    "type": "FeetAgl",
-    "val": 3000
+    "type": "Agl",
+    "value": 3000,
+    "unit": "feet"
   },
   "geom": {
     "type": "Polygon",

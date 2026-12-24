@@ -23,14 +23,14 @@
 //!
 //! ```no_run
 //! # use std::fs::File;
-//! use openair::{Airspace, Altitude, Class, Coord, Geometry};
+//! use openair::{Airspace, Class, Coord, Geometry, VerticalLimit};
 //!
 //! let airspace = Airspace {
 //!     name: Some("Example Zone".to_string()),
 //!     class: Class::D,
 //!     type_: None,
-//!     lower_bound: Altitude::Gnd,
-//!     upper_bound: Altitude::FlightLevel(100),
+//!     lower_bound: VerticalLimit::Ground,
+//!     upper_bound: VerticalLimit::FlightLevel(100),
 //!     geom: Geometry::Circle {
 //!         centerpoint: Coord { lat: 47.0, lng: 8.0 },
 //!         radius: 5.0,
@@ -62,12 +62,13 @@
 
 mod activations;
 mod airspace_types;
-mod altitude;
 mod classes;
 mod coords;
 mod geometry;
 mod legacy_classes;
+mod length;
 mod record;
+mod vertical_limit;
 
 use std::{
     fmt,
@@ -82,11 +83,12 @@ use crate::record::Record;
 pub use crate::{
     activations::ActivationTimes,
     airspace_types::AirspaceType,
-    altitude::Altitude,
     classes::Class,
     coords::Coord,
     geometry::{Arc, ArcSegment, Direction, Geometry, PolygonSegment},
     legacy_classes::LegacyClassConflict,
+    length::{Length, LengthUnit},
+    vertical_limit::VerticalLimit,
 };
 
 const FALLBACK_NAME: &str = "<unnamed>";
@@ -105,9 +107,9 @@ pub struct Airspace {
     #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
     pub type_: Option<AirspaceType>,
     /// The lower bound of the airspace
-    pub lower_bound: Altitude,
+    pub lower_bound: VerticalLimit,
     /// The upper bound of the airspace
-    pub upper_bound: Altitude,
+    pub upper_bound: VerticalLimit,
     /// The airspace geometry
     pub geom: Geometry,
     /// Frequency of the controlling ATC-station or other authority in that
@@ -256,8 +258,8 @@ impl<R: BufRead> OpenAirIterator<R> {
         // Local variables for accumulating airspace data
         let mut name: Option<String> = None;
         let mut class: Option<Class> = None;
-        let mut lower_bound: Option<Altitude> = None;
-        let mut upper_bound: Option<Altitude> = None;
+        let mut lower_bound: Option<VerticalLimit> = None;
+        let mut upper_bound: Option<VerticalLimit> = None;
         let mut geom: Option<Geometry> = None;
         let mut type_: Option<AirspaceType> = None;
         let mut frequency: Option<String> = None;
@@ -386,17 +388,17 @@ impl<R: BufRead> OpenAirIterator<R> {
                     }
                     name = Some(parsed_name.to_string());
                 }
-                Record::LowerBound(altitude) => {
+                Record::LowerBound(limit) => {
                     if lower_bound.is_some() {
                         return Err("Could not set lower_bound (already defined)".to_string());
                     }
-                    lower_bound = Some(altitude);
+                    lower_bound = Some(limit);
                 }
-                Record::UpperBound(altitude) => {
+                Record::UpperBound(limit) => {
                     if upper_bound.is_some() {
                         return Err("Could not set upper_bound (already defined)".to_string());
                     }
-                    upper_bound = Some(altitude);
+                    upper_bound = Some(limit);
                 }
                 Record::AirspaceType(parsed_type) => {
                     if type_.is_some() {
@@ -564,8 +566,8 @@ mod tests {
             name: None,
             class: Class::D,
             type_: None,
-            lower_bound: Altitude::Gnd,
-            upper_bound: Altitude::FlightLevel(100),
+            lower_bound: VerticalLimit::Ground,
+            upper_bound: VerticalLimit::FlightLevel(100),
             geom: Geometry::Circle {
                 centerpoint: Coord {
                     lat: 47.0,
@@ -594,8 +596,8 @@ mod tests {
             name: Some("Test Zone".to_string()),
             class: Class::D,
             type_: None,
-            lower_bound: Altitude::Gnd,
-            upper_bound: Altitude::FlightLevel(100),
+            lower_bound: VerticalLimit::Ground,
+            upper_bound: VerticalLimit::FlightLevel(100),
             geom: Geometry::Circle {
                 centerpoint: Coord {
                     lat: 47.0,
@@ -625,8 +627,8 @@ mod tests {
             name: Some("Full Test Zone".to_string()),
             class: Class::Unknown("CTR".into()),
             type_: Some(AirspaceType::ControlZone),
-            lower_bound: Altitude::FeetAmsl(1000),
-            upper_bound: Altitude::FeetAmsl(5000),
+            lower_bound: VerticalLimit::Amsl(Length::feet(1000)),
+            upper_bound: VerticalLimit::Amsl(Length::feet(5000)),
             geom: Geometry::Circle {
                 centerpoint: Coord {
                     lat: 46.5,
@@ -661,8 +663,8 @@ mod tests {
             name: Some("Polygon Zone".to_string()),
             class: Class::A,
             type_: None,
-            lower_bound: Altitude::Gnd,
-            upper_bound: Altitude::Unlimited,
+            lower_bound: VerticalLimit::Ground,
+            upper_bound: VerticalLimit::Unlimited,
             geom: Geometry::Polygon {
                 segments: vec![
                     PolygonSegment::Point(Coord {
@@ -702,8 +704,8 @@ mod tests {
             name: Some("Arc Segment Zone".to_string()),
             class: Class::Unknown("R".into()),
             type_: None,
-            lower_bound: Altitude::FeetAgl(0),
-            upper_bound: Altitude::FeetAmsl(3000),
+            lower_bound: VerticalLimit::Agl(Length::feet(0)),
+            upper_bound: VerticalLimit::Amsl(Length::feet(3000)),
             geom: Geometry::Polygon {
                 segments: vec![
                     PolygonSegment::Point(Coord {
@@ -746,8 +748,8 @@ mod tests {
             name: Some("Arc Zone".to_string()),
             class: Class::Unknown("Q".into()),
             type_: None,
-            lower_bound: Altitude::Gnd,
-            upper_bound: Altitude::FlightLevel(50),
+            lower_bound: VerticalLimit::Ground,
+            upper_bound: VerticalLimit::FlightLevel(50),
             geom: Geometry::Polygon {
                 segments: vec![PolygonSegment::Arc(Arc {
                     centerpoint: Coord {

@@ -38,8 +38,11 @@ This parser tries to be very lenient when parsing, based on real life data.
 The end of an airspace is reached when the next one starts (with an `AC`
 record) or when the file ends.
 
-**NOTE: Altitude levels without a unit specifier (e.g. "1000 GND") will be
-treated as feet!)**
+Altitude levels keep the unit from the file, either feet or meters.
+
+**NOTE: Altitude levels without a unit specifier (e.g. "1000 GND") have no
+unit after parsing. Conversions with `Length::as_feet()` and
+`Length::as_meters()` will treat them as feet!**
 
 
 ## Examples
@@ -54,14 +57,14 @@ You can try the parser using the example program:
 
 ```rust,no_run
 use std::fs::File;
-use openair::{Airspace, Altitude, Class, Coord, Geometry};
+use openair::{Airspace, Class, Coord, Geometry, VerticalLimit};
 
 let airspace = Airspace {
     name: "Example Zone".to_string(),
     class: Class::D,
     type_: None,
-    lower_bound: Altitude::Gnd,
-    upper_bound: Altitude::FlightLevel(100),
+    lower_bound: VerticalLimit::Ground,
+    upper_bound: VerticalLimit::FlightLevel(100),
     geom: Geometry::Circle {
         centerpoint: Coord { lat: 47.0, lng: 8.0 },
         radius: 5.0,
