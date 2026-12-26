@@ -342,6 +342,59 @@ mod tests {
         );
     }
 
+    #[test]
+    fn parse_variable_ok() {
+        assert_compact_debug_snapshot!(Record::parse("V X=52:00:00 N 013:00:00 E"), @"Ok(VarX(Coord { lat: 52.0, lng: 13.0 }))");
+        assert_compact_debug_snapshot!(Record::parse("V D=+"), @"Ok(VarD(Cw))");
+        assert_compact_debug_snapshot!(Record::parse("V D=-"), @"Ok(VarD(Ccw))");
+    }
+
+    #[test]
+    fn parse_variable_with_whitespace_around_equals() {
+        assert_compact_debug_snapshot!(Record::parse("V X= 52:00:00 N 013:00:00 E"), @"Ok(VarX(Coord { lat: 52.0, lng: 13.0 }))");
+        assert_compact_debug_snapshot!(Record::parse("V X =52:00:00 N 013:00:00 E"), @r#"Err("Invalid coord: \"=52:00:00 N 013:00:00 E\"")"#);
+        assert_compact_debug_snapshot!(Record::parse("V X = 52:00:00 N 013:00:00 E"), @r#"Err("Invalid coord: \"= 52:00:00 N 013:00:00 E\"")"#);
+        assert_compact_debug_snapshot!(Record::parse("V  X\t=\t52:00:00 N 013:00:00 E"), @r#"Err("Invalid coord: \"=\t52:00:00 N 013:00:00 E\"")"#);
+
+        assert_compact_debug_snapshot!(Record::parse("V D= -"), @r#"Err("Invalid direction:  -")"#);
+        assert_compact_debug_snapshot!(Record::parse("V D =-"), @r#"Err("Invalid direction: =-")"#);
+        assert_compact_debug_snapshot!(Record::parse("V D = -"), @r#"Err("Invalid direction: = -")"#);
+        assert_compact_debug_snapshot!(Record::parse("V  D\t=\t+"), @r#"Err("Invalid direction: =\t+")"#);
+    }
+
+    #[test]
+    fn parse_variable_without_equals() {
+        assert_compact_debug_snapshot!(Record::parse("V X"), @r#"Err("Invalid coord: \"\"")"#);
+        assert_compact_debug_snapshot!(Record::parse("V X 52:00:00 N 013:00:00 E"), @"Ok(VarX(Coord { lat: 52.0, lng: 13.0 }))");
+        assert_compact_debug_snapshot!(Record::parse("V X:52:00:00 N 013:00:00 E"), @"Ok(VarX(Coord { lat: 52.0, lng: 13.0 }))");
+        assert_compact_debug_snapshot!(Record::parse("V X52:00:00 N 013:00:00 E"), @"Ok(VarX(Coord { lat: 2.0, lng: 13.0 }))");
+
+        assert_compact_debug_snapshot!(Record::parse("V D"), @r#"Err("Invalid direction: ")"#);
+        assert_compact_debug_snapshot!(Record::parse("V D -"), @"Ok(VarD(Ccw))");
+        assert_compact_debug_snapshot!(Record::parse("V D:-"), @"Ok(VarD(Ccw))");
+        assert_compact_debug_snapshot!(Record::parse("V D-"), @r#"Err("Invalid direction: ")"#);
+    }
+
+    #[test]
+    fn parse_variable_without_value() {
+        assert_compact_debug_snapshot!(Record::parse("V X="), @r#"Err("Invalid coord: \"\"")"#);
+        assert_compact_debug_snapshot!(Record::parse("V X = "), @r#"Err("Invalid coord: \"=\"")"#);
+        assert_compact_debug_snapshot!(Record::parse("V D="), @r#"Err("Invalid direction: ")"#);
+        assert_compact_debug_snapshot!(Record::parse("V D = "), @r#"Err("Invalid direction: =")"#);
+    }
+
+    #[test]
+    fn parse_variable_without_space_after_v() {
+        assert_compact_debug_snapshot!(Record::parse("VX=52:00:00 N 013:00:00 E"), @r#"Err("Invalid coord: \"013:00:00 E\"")"#);
+        assert_compact_debug_snapshot!(Record::parse("VX =52:00:00 N 013:00:00 E"), @"Ok(VarX(Coord { lat: 2.0, lng: 13.0 }))");
+        assert_compact_debug_snapshot!(Record::parse("VX = 52:00:00 N 013:00:00 E"), @"Ok(VarX(Coord { lat: 52.0, lng: 13.0 }))");
+        assert_compact_debug_snapshot!(Record::parse("V\tX = 52:00:00 N 013:00:00 E"), @"Ok(VarX(Coord { lat: 52.0, lng: 13.0 }))");
+
+        assert_compact_debug_snapshot!(Record::parse("VD=-"), @r#"Err("Invalid direction: ")"#);
+        assert_compact_debug_snapshot!(Record::parse("VD = -"), @"Ok(VarD(Ccw))");
+        assert_compact_debug_snapshot!(Record::parse("V\tD = -"), @"Ok(VarD(Ccw))");
+    }
+
     fn write_record(record: Record) -> String {
         let mut buf = Vec::new();
         record.write(&mut buf).unwrap();
