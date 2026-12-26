@@ -14,7 +14,8 @@ Possible log types:
 
 ### Unreleased
 
-- ...
+- [changed] Cut airspace names and call signs at the first `*`, because it begins a comment (`ZONE 1 (*NOTAM*)` becomes `ZONE 1 (`)
+- [fixed] Ignore a `*` comment at the end of any record
 
 ### v0.6.1 (2026-09-27)
 
