@@ -14,7 +14,7 @@ Possible log types:
 
 ### Unreleased
 
-- ...
+- [changed] Convert `AC AWY` to `AirspaceType::Airway` in `Airspace::normalize_legacy_class()`
 
 ### v0.6.1 (2026-09-27)
 
