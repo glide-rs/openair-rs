@@ -141,6 +141,10 @@ impl fmt::Display for Airspace {
 
 impl Airspace {
     /// Writes the airspace in OpenAir format.
+    ///
+    /// The format has no escape for `*`, which begins a comment. A text field
+    /// that contains a `*`, such as the name, is written unchanged, but
+    /// [`parse()`] only returns the part before the `*`.
     pub fn write<W: Write>(&self, mut writer: W) -> std::io::Result<()> {
         // 1. AC (class) - required
         Record::AirspaceClass(self.class.clone()).write(&mut writer)?;
