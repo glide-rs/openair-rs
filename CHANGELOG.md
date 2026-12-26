@@ -14,7 +14,8 @@ Possible log types:
 
 ### Unreleased
 
-- ...
+- [changed] Reject `V` records without a space after the `V` or without a `=` after the variable name
+- [fixed] Accept whitespace around the `=` in `V` records
 
 ### v0.6.1 (2026-09-27)
 
