@@ -32,6 +32,7 @@ fn normalizes_legacy_classes() {
         ("W", AirspaceType::GlidingSector),
         ("RMZ", AirspaceType::RadioMandatoryZone),
         ("TMZ", AirspaceType::TransponderMandatoryZone),
+        ("AWY", AirspaceType::Airway),
     ] {
         let mut airspace = airspace(Class::Unknown(legacy_class.into()), None);
 

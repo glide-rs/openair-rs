@@ -64,6 +64,7 @@ fn legacy_class_type(class: &Class) -> Option<AirspaceType> {
         "W" => AirspaceType::GlidingSector,
         "RMZ" => AirspaceType::RadioMandatoryZone,
         "TMZ" => AirspaceType::TransponderMandatoryZone,
+        "AWY" => AirspaceType::Airway,
         _ => return None,
     };
     Some(airspace_type)
