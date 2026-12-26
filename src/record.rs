@@ -298,6 +298,36 @@ mod tests {
     use super::*;
 
     #[test]
+    fn parse_trailing_comment() {
+        assert_compact_debug_snapshot!(Record::parse("AC D * note"), @r#"Ok(AirspaceClass(Unknown("D * note")))"#);
+        assert_compact_debug_snapshot!(Record::parse("AY AWY * note"), @r#"Ok(AirspaceType(Unknown("AWY * note")))"#);
+        assert_compact_debug_snapshot!(Record::parse("AN Zone * note"), @r#"Ok(AirspaceName("Zone * note"))"#);
+        assert_compact_debug_snapshot!(Record::parse("AL GND * note"), @r#"Ok(LowerBound(Other("GND * note")))"#);
+        assert_compact_debug_snapshot!(Record::parse("AH FL100 * note"), @r#"Ok(UpperBound(Other("FL100 * note")))"#);
+        assert_compact_debug_snapshot!(Record::parse("AF 132.350 * note"), @r#"Ok(Frequency("132.350 * note"))"#);
+        assert_compact_debug_snapshot!(Record::parse("AG Dutch Mil * note"), @r#"Ok(CallSign("Dutch Mil * note"))"#);
+        assert_compact_debug_snapshot!(Record::parse("AX 1234 * note"), @r#"Err("Invalid transponder code: 1234 * note")"#);
+        assert_compact_debug_snapshot!(Record::parse("AA NONE * note"), @r#"Err("Invalid activation times record: NONE * note")"#);
+        assert_compact_debug_snapshot!(Record::parse("AZ custom data * note"), @r#"Ok(UnknownExtension("AZ custom data * note"))"#);
+        assert_compact_debug_snapshot!(Record::parse("V X=52:00:00 N 013:00:00 E * note"), @"Ok(VarX(Coord { lat: 52.0, lng: 13.0 }))");
+        assert_compact_debug_snapshot!(Record::parse("V D=- * note"), @r#"Err("Invalid direction: - * note")"#);
+        assert_compact_debug_snapshot!(Record::parse("DP 52:00:00 N 013:00:00 E * note"), @"Ok(Point(Coord { lat: 52.0, lng: 13.0 }))");
+        assert_compact_debug_snapshot!(Record::parse("DC 2 * note"), @r#"Err("Invalid radius: 2 * note")"#);
+        assert_compact_debug_snapshot!(Record::parse("DA 10,270,290 * note"), @r#"Err("Invalid arc segment data: 10,270,290 * note")"#);
+        assert_compact_debug_snapshot!(Record::parse("DB 52:00:00 N 013:00:00 E, 52:00:00 N 014:00:00 E * note"), @"Ok(ArcData { start: Coord { lat: 52.0, lng: 13.0 }, end: Coord { lat: 52.0, lng: 14.0 } })");
+        assert_compact_debug_snapshot!(Record::parse("DB 52:00:00 N 013:00:00 E, 52:00:00 N 014:00:00 E * radius 2,5"), @r#"Err("Invalid arc data: 52:00:00 N 013:00:00 E, 52:00:00 N 014:00:00 E * radius 2,5")"#);
+    }
+
+    #[test]
+    fn parse_comment_starts_at_first_asterisk() {
+        assert_compact_debug_snapshot!(Record::parse("DC 2*NM"), @r#"Err("Invalid radius: 2*NM")"#);
+        assert_compact_debug_snapshot!(Record::parse("AN Zone 1 (*NOTAM*) East"), @r#"Ok(AirspaceName("Zone 1 (*NOTAM*) East"))"#);
+        assert_compact_debug_snapshot!(Record::parse("AN * note"), @r#"Ok(AirspaceName("* note"))"#);
+        assert_compact_debug_snapshot!(Record::parse("A* custom extension"), @r#"Ok(UnknownExtension("A* custom extension"))"#);
+        assert_compact_debug_snapshot!(Record::parse("  * note"), @"Ok(Comment)");
+    }
+
+    #[test]
     fn parse_arc_segment_ok() {
         assert_compact_debug_snapshot!(
             Record::parse("DA 10,270,290"),
